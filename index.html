@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 1 ICT Game: Change the Shapes! (MS Paint Adventure)</title>
+<style>
+  :root {
+    --primary: #4A90E2;
+    --secondary: #FF9F43;
+    --success: #2ECC71;
+    --danger: #FF6B6B;
+    --purple: #9B59B6;
+    --bg: #F0F7FF;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4A90E2, #6C5CE7);
+    color: white;
+    width: 100%;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stars-badge {
+    background: #FFD32A;
+    color: #2C3E50;
+    font-weight: bold;
+    font-size: 1.3rem;
+    padding: 8px 18px;
+    border-radius: 30px;
+    box-shadow: 0 3px 0 #E1B12C;
+  }
+
+  .container {
+    width: 95%;
+    max-width: 1050px;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  /* Level Tabs */
+  .level-nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .level-btn {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: #DCE8F8;
+    color: #576574;
+    transition: transform 0.15s, background 0.2s;
+    box-shadow: 0 4px 0 #B8CCE4;
+  }
+
+  .level-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .level-btn.active {
+    background: var(--secondary);
+    color: white;
+    box-shadow: 0 4px 0 #E67E22;
+  }
+
+  .level-btn.completed {
+    background: var(--success);
+    color: white;
+    box-shadow: 0 4px 0 #27AE60;
+  }
+
+  /* Mission Banner */
+  .mission-box {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px 24px;
+    border: 4px solid #74B9FF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+  }
+
+  .mission-text h2 {
+    margin: 0 0 6px 0;
+    color: var(--primary);
+    font-size: 1.35rem;
+  }
+
+  .mission-text p {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+
+  .step-checklist {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .step-pill {
+    background: #EDF2F7;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #718096;
+    border: 2px solid #CBD5E0;
+  }
+
+  .step-pill.done {
+    background: #D4EDDA;
+    color: #155724;
+    border-color: #28A745;
+  }
+
+  /* Simulated MS Paint Window */
+  .paint-window {
+    background: #F5F6FA;
+    border-radius: 16px;
+    border: 3px solid #A4B0BE;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+
+  .paint-titlebar {
+    background: #E1E8F0;
+    padding: 8px 16px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: #4A5568;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #CBD5E0;
+  }
+
+  .paint-ribbon {
+    background: #FFFFFF;
+    padding: 12px 16px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 2px solid #E2E8F0;
+  }
+
+  .tool-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 2px solid #EDF2F7;
+    padding-right: 14px;
+    gap: 6px;
+  }
+
+  .tool-group:last-child {
+    border-right: none;
+  }
+
+  .group-label {
+    font-size: 0.75rem;
+    color: #8395A7;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  .tool-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tool-btn {
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 2px solid #DCE1E7;
+    background: #F8FAFC;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .tool-btn:hover {
+    background: #EBF4FF;
+    border-color: var(--primary);
+  }
+
+  .tool-btn.active {
+    background: #D6E4FF;
+    border-color: var(--primary);
+    color: #1D4ED8;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .tool-btn.danger-btn:hover {
+    background: #FFE5E5;
+    border-color: var(--danger);
+    color: #C0392B;
+  }
+
+  .color-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid #CBD5E0;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .color-swatch:hover {
+    transform: scale(1.15);
+  }
+
+  .color-swatch.active {
+    border-color: #2C3E50;
+    transform: scale(1.15);
+  }
+
+  .width-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 2px solid #DCE1E7;
+    background: #FFF;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+
+  .width-btn.active {
+    background: #D6E4FF;
+    border-color: var(--primary);
+  }
+
+  /* Canvas Area */
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #FFFFFF;
+    cursor: crosshair;
+    overflow: hidden;
+  }
+
+  svg#paintCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .target-zone {
+    fill: rgba(46, 204, 113, 0.12);
+    stroke: #2ECC71;
+    stroke-width: 3;
+    stroke-dasharray: 8, 6;
+  }
+
+  .target-label {
+    fill: #27AE60;
+    font-size: 16px;
+    font-weight: bold;
+    pointer-events: none;
+  }
+
+  /* Modal / Celebration */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .modal-card {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 25px;
+    text-align: center;
+    max-width: 480px;
+    border: 6px solid #FFD32A;
+    animation: popIn 0.3s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-card h2 {
+    font-size: 2rem;
+    color: var(--success);
+    margin: 0 0 10px 0;
+  }
+
+  .modal-card p {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+
+  .big-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #2980B9;
+  }
+
+  .big-btn:hover {
+    background: #357ABD;
+  }
+
+  .hint-bar {
+    background: #FFF9DB;
+    padding: 10px 18px;
+    border-top: 2px solid #FFE066;
+    font-size: 1rem;
+    color: #856404;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 Change the Shapes! <span style="font-size:1rem; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:12px;">Grade 1 ICT</span></h1>
+  <div class="stars-badge">⭐ Stars: <span id="starCount">0</span> / 4</div>
+</header>
+
+<div class="container">
+  <!-- Level Selector -->
+  <div class="level-nav">
+    <button class="level-btn active" id="btn-lvl-0" onclick="loadLevel(0)">🌟 Warm-Up: Guess the Action!</button>
+    <button class="level-btn" id="btn-lvl-1" onclick="loadLevel(1)">1️⃣ Level 1: Move & Resize</button>
+    <button class="level-btn" id="btn-lvl-2" onclick="loadLevel(2)">2️⃣ Level 2: Copy & Paste Balloons</button>
+    <button class="level-btn" id="btn-lvl-3" onclick="loadLevel(3)">3️⃣ Level 3: Line Width & Delete</button>
+  </div>
+
+  <!-- Mission Instructions -->
+  <div class="mission-box" id="missionBox">
+    <div class="mission-text">
+      <h2 id="missionTitle">Warm-Up: Magic Balloon Story!</h2>
+      <p id="missionDesc">Help Leo make his balloon! Follow the steps below on the Paint board.</p>
+      <div class="step-checklist" id="stepChecklist"></div>
+    </div>
+    <button class="tool-btn" onclick="resetCurrentLevel()" style="background:#FFF3CD; border-color:#FFEEBA;">🔄 Reset Level</button>
+  </div>
+
+  <!-- Warm-Up Quiz Container (Hidden during Paint Levels) -->
+  <div id="warmupContainer" style="background:white; padding:25px; border-radius:20px; border:4px solid #A29BFE; text-align:center;">
+    <h2 style="color:#6C5CE7; margin-top:0;">📖 The Magic Balloon Story</h2>
+    <p id="storyPrompt" style="font-size:1.3rem; max-width:750px; margin:15px auto; line-height:1.6;">
+      Leo drew a tiny circle on his screen. Then he dragged the middle of the circle to the other side of the page! <br><strong>What did Leo do to the shape?</strong>
+    </p>
+    <div id="warmupVisual" style="margin:20px auto; height:120px; display:flex; justify-content:center; align-items:center; gap:30px;">
+      <div style="width:60px; height:60px; border-radius:50%; background:#FF7675; border:3px solid #2D3436;"></div>
+      <div style="font-size:2rem;">➡️</div>
+      <div style="width:60px; height:60px; border-radius:50%; background:#FF7675; border:3px dashed #2D3436;"></div>
+    </div>
+    <div id="warmupChoices" style="display:flex; justify-content:center; gap:15px; flex-wrap:wrap; margin-top:20px;">
+      <button class="big-btn" onclick="checkWarmup(0)">✋ Move the Shape</button>
+      <button class="big-btn" style="background:#9B59B6; box-shadow:0 5px 0 #8E44AD;" onclick="checkWarmup(1)">↔️ Resize the Shape</button>
+      <button class="big-btn" style="background:#E67E22; box-shadow:0 5px 0 #D35400;" onclick="checkWarmup(2)">📋 Copy & Paste</button>
+    </div>
+    <p id="warmupFeedback" style="font-size:1.2rem; font-weight:bold; margin-top:15px; min-height:28px;"></p>
+  </div>
+
+  <!-- MS Paint Simulator (Shown for Levels 1, 2, 3) -->
+  <div class="paint-window" id="paintWindow" style="display:none;">
+    <div class="paint-titlebar">
+      <span>🖌️ Untitled - Paint (Grade 1 Practice Mode)</span>
+      <span id="activeToolBadge">Active Tool: Circle</span>
+    </div>
+
+    <div class="paint-ribbon">
+      <!-- Shapes -->
+      <div class="tool-group">
+        <div class="group-label">Shapes</div>
+        <div class="tool-buttons">
+          <button class="tool-btn active" id="tool-circle" onclick="selectTool('circle')">⭕ Circle</button>
+          <button class="tool-btn" id="tool-square" onclick="selectTool('square')">⬜ Square</button>
+          <button class="tool-btn" id="tool-line" onclick="selectTool('line')">📏 Line</button>
+        </div>
+      </div>
+
+      <!-- Select & Edit -->
+      <div class="tool-group">
+        <div class="group-label">Change & Edit</div>
+        <div class="tool-buttons">
+          <button class="tool-btn" id="tool-select" onclick="selectTool('select')">⬚ Select / Move</button>
+          <button class="tool-btn" id="btn-copy" onclick="copySelected()">📄 Copy</button>
+          <button class="tool-btn" id="btn-paste" onclick="pasteSelected()">📋 Paste</button>
+          <button class="tool-btn danger-btn" id="btn-delete" onclick="deleteSelected()">🗑️ Delete</button>
+        </div>
+      </div>
+
+      <!-- Line Size / Width -->
+      <div class="tool-group">
+        <div class="group-label">Line Width</div>
+        <div class="tool-buttons">
+          <button class="width-btn active" id="w-2" onclick="setLineWidth(2)">1px Thin</button>
+          <button class="width-btn" id="w-5" onclick="setLineWidth(5)">5px Medium</button>
+          <button class="width-btn" id="w-10" onclick="setLineWidth(10)">8px Thick</button>
+        </div>
+      </div>
+
+      <!-- Colors -->
+      <div class="tool-group">
+        <div class="group-label">Fill Color</div>
+        <div class="tool-buttons">
+          <div class="color-swatch active" style="background:#FFFFFF;" title="White" onclick="fillColor('#FFFFFF', this)"></div>
+          <div class="color-swatch" style="background:#FF4757;" title="Red" onclick="fillColor('#FF4757', this)"></div>
+          <div class="color-swatch" style="background:#1E90FF;" title="Blue" onclick="fillColor('#1E90FF', this)"></div>
+          <div class="color-swatch" style="background:#2ED573;" title="Green" onclick="fillColor('#2ED573', this)"></div>
+          <div class="color-swatch" style="background:#FFA502;" title="Orange" onclick="fillColor('#FFA502', this)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <svg id="paintCanvas" viewBox="0 0 960 400"></svg>
+    </div>
+
+    <div class="hint-bar">
+      <span id="hintText">💡 Tip: Click and drag on the white paper to draw a shape!</span>
+      <span style="font-weight:bold;">Selected Shape: <span id="selectedStatus">None</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration Modal -->
+<div class="modal-overlay" id="winModal">
+  <div class="modal-card">
+    <div style="font-size:4rem;">🎉⭐🎉</div>
+    <h2 id="winTitle">Awesome Job!</h2>
+    <p id="winMessage">You completed this level!</p>
+    <button class="big-btn" onclick="nextLevel()">Next Level ➡️</button>
+  </div>
+</div>
+
+<script>
+  let currentLevel = 0;
+  let completedLevels = [false, false, false, false];
+  let currentTool = 'circle';
+  let currentLineWidth = 2;
+  let currentFill = '#FFFFFF';
+
+  // Warmup state
+  let warmupStep = 0;
+  const warmupQuestions = [
+    {
+      prompt: "Leo drew a tiny circle on his screen. Then he dragged the middle of the circle to the other side of the page!<br><strong>What did Leo do to the shape?</strong>",
+      visual: `<div style="width:60px; height:60px; border-radius:50%; background:#FF7675; border:3px solid #2D3436;"></div><div style="font-size:2rem;">➡️</div><div style="width:60px; height:60px; border-radius:50%; background:#FF7675; border:3px dashed #2D3436;"></div>`,
+      answer: 0
+    },
+    {
+      prompt: "Next, Leo pulled the little white corner square on the box around his circle, and it stretched into a giant egg!<br><strong>What did Leo do to the shape?</strong>",
+      visual: `<div style="width:50px; height:50px; border-radius:50%; background:#74B9FF; border:3px solid #2D3436;"></div><div style="font-size:2rem;">➡️</div><div style="width:75px; height:110px; border-radius:50%; background:#74B9FF; border:3px solid #2D3436;"></div>`,
+      answer: 1
+    },
+    {
+      prompt: "Finally, Leo clicked <strong>Copy</strong> and then <strong>Paste</strong>—and suddenly he had TWO matching balloons!<br><strong>Which button makes an exact twin?</strong>",
+      visual: `<div style="width:55px; height:75px; border-radius:50%; background:#FF4757; border:3px solid #2D3436;"></div><div style="font-size:2rem;">➕</div><div style="width:55px; height:75px; border-radius:50%; background:#1E90FF; border:3px solid #2D3436;"></div>`,
+      answer: 2
+    }
+  ];
+
+  // Paint Canvas State
+  let shapes = []; // {id, type: 'circle'|'square'|'line', x, y, w, h, fill, strokeWidth}
+  let selectedId = null;
+  let clipboardShape = null;
+
+  // Interaction state
+  let isDrawing = false;
+  let isDragging = false;
+  let isResizing = false;
+  let resizeHandle = null;
+  let startX = 0, startY = 0;
+  let origShape = null;
+
+  // Level Task Progress Flags
+  let lvlFlags = {};
+
+  const svg = document.getElementById('paintCanvas');
+
+  function updateStars() {
+    const count = completedLevels.filter(Boolean).length;
+    document.getElementById('starCount').textContent = count;
+    completedLevels.forEach((done, idx) => {
+      const btn = document.getElementById(`btn-lvl-${idx}`);
+      if (done) btn.classList.add('completed');
+    });
+  }
+
+  function loadLevel(lvl) {
+    currentLevel = lvl;
+    document.querySelectorAll('.level-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === lvl);
+    });
+
+    shapes = [];
+    selectedId = null;
+    clipboardShape = null;
+    lvlFlags = {};
+
+    if (lvl === 0) {
+      document.getElementById('warmupContainer').style.display = 'block';
+      document.getElementById('paintWindow').style.display = 'none';
+      document.getElementById('missionTitle').textContent = "Warm-Up: Guess the Shape Action!";
+      document.getElementById('missionDesc').textContent = "Read Leo's Magic Balloon story and click the right button!";
+      document.getElementById('stepChecklist').innerHTML = `
+        <span class="step-pill ${warmupStep > 0 ? 'done' : ''}">1. Move</span>
+        <span class="step-pill ${warmupStep > 1 ? 'done' : ''}">2. Resize</span>
+        <span class="step-pill ${warmupStep > 2 ? 'done' : ''}">3. Copy & Paste</span>
+      `;
+      renderWarmup();
+    } else {
+      document.getElementById('warmupContainer').style.display = 'none';
+      document.getElementById('paintWindow').style.display = 'block';
+      setupPaintLevel(lvl);
+      renderCanvas();
+    }
+  }
+
+  function renderWarmup() {
+    const q = warmupQuestions[warmupStep];
+    document.getElementById('storyPrompt').innerHTML = q.prompt;
+    document.getElementById('warmupVisual').innerHTML = q.visual;
+    document.getElementById('warmupFeedback').textContent = "";
+    document.getElementById('stepChecklist').innerHTML = `
+      <span class="step-pill ${warmupStep > 0 ? 'done' : ''}">1. Move</span>
+      <span class="step-pill ${warmupStep > 1 ? 'done' : ''}">2. Resize</span>
+      <span class="step-pill ${warmupStep > 2 ? 'done' : ''}">3. Copy & Paste</span>
+    `;
+  }
+
+  function checkWarmup(choice) {
+    const q = warmupQuestions[warmupStep];
+    const fb = document.getElementById('warmupFeedback');
+    if (choice === q.answer) {
+      fb.style.color = "#27AE60";
+      fb.textContent = "🌟 Great job! That's right!";
+      warmupStep++;
+      if (warmupStep >= warmupQuestions.length) {
+        completedLevels[0] = true;
+        updateStars();
+        warmupStep = 0;
+        showWin("Warm-Up Complete!", "You guessed all the shape actions! Ready to use MS Paint?");
+      } else {
+        setTimeout(renderWarmup, 900);
+      }
+    } else {
+      fb.style.color = "#E74C3C";
+      fb.textContent = "Oops! Read the clue carefully and try again!";
+    }
+  }
+
+  function setupPaintLevel(lvl) {
+    if (lvl === 1) {
+      document.getElementById('missionTitle').textContent = "Level 1: Create, Move & Resize";
+      document.getElementById('missionDesc').textContent = "1) Draw a Circle on the left. 2) Move it inside the green box. 3) Drag a corner dot to make it BIG!";
+      lvlFlags = { created: false, moved: false, resized: false };
+      selectTool('circle');
+    } else if (lvl === 2) {
+      document.getElementById('missionTitle').textContent = "Level 2: Twin Party Balloons (Copy & Paste)";
+      document.getElementById('missionDesc').textContent = "1) Click the oval to select it. 2) Click Copy and Paste to make a twin balloon! 3) Color one Red and one Blue!";
+      shapes.push({
+        id: 1, type: 'circle', x: 250, y: 90, w: 110, h: 150, fill: '#FFFFFF', strokeWidth: 3
+      });
+      lvlFlags = { copied: false, pasted: false, colored: false };
+      selectTool('select');
+    } else if (lvl === 3) {
+      document.getElementById('missionTitle').textContent = "Level 3: Line Width & Delete";
+      document.getElementById('missionDesc').textContent = "1) Select the Square and click Delete. 2) Pick the Line tool, choose 8px Thick width, and draw a thick line!";
+      shapes.push(
+        { id: 1, type: 'circle', x: 260, y: 70, w: 90, h: 120, fill: '#FF4757', strokeWidth: 3 },
+        { id: 2, type: 'circle', x: 420, y: 70, w: 90, h: 120, fill: '#1E90FF', strokeWidth: 3 },
+        { id: 3, type: 'square', x: 660, y: 110, w: 100, h: 100, fill: '#FFA502', strokeWidth: 3 }
+      );
+      lvlFlags = { deletedSquare: false, thickLine: false };
+      selectTool('select');
+    }
+    updateChecklist();
+  }
+
+  function updateChecklist() {
+    const box = document.getElementById('stepChecklist');
+    if (currentLevel === 1) {
+      box.innerHTML = `
+        <span class="step-pill ${lvlFlags.created ? 'done' : ''}">1. Draw Circle</span>
+        <span class="step-pill ${lvlFlags.moved ? 'done' : ''}">2. Move to Green Box</span>
+        <span class="step-pill ${lvlFlags.resized ? 'done' : ''}">3. Resize Big</span>
+      `;
+    } else if (currentLevel === 2) {
+      box.innerHTML = `
+        <span class="step-pill ${lvlFlags.copied ? 'done' : ''}">1. Click Copy</span>
+        <span class="step-pill ${lvlFlags.pasted ? 'done' : ''}">2. Click Paste</span>
+        <span class="step-pill ${lvlFlags.colored ? 'done' : ''}">3. Color Red & Blue</span>
+      `;
+    } else if (currentLevel === 3) {
+      box.innerHTML = `
+        <span class="step-pill ${lvlFlags.deletedSquare ? 'done' : ''}">1. Delete the Square</span>
+        <span class="step-pill ${lvlFlags.thickLine ? 'done' : ''}">2. Draw 8px Thick Line</span>
+      `;
+    }
+  }
+
+  function checkLevelComplete() {
+    updateChecklist();
+    if (currentLevel === 1 && lvlFlags.created && lvlFlags.moved && lvlFlags.resized) {
+      if (!completedLevels[1]) {
+        completedLevels[1] = true;
+        updateStars();
+        setTimeout(() => showWin("Level 1 Mastered!", "You created, moved, and resized your shape like a pro!"), 400);
+      }
+    } else if (currentLevel === 2) {
+      const circles = shapes.filter(s => s.type === 'circle');
+      const hasRed = circles.some(s => s.fill === '#FF4757');
+      const hasBlue = circles.some(s => s.fill === '#1E90FF');
+      if (circles.length >= 2 && hasRed && hasBlue) {
+        lvlFlags.colored = true;
+        updateChecklist();
+      }
+      if (lvlFlags.copied && lvlFlags.pasted && lvlFlags.colored && !completedLevels[2]) {
+        completedLevels[2] = true;
+        updateStars();
+        setTimeout(() => showWin("Level 2 Mastered!", "You copied, pasted, and colored twin party balloons!"), 400);
+      }
+    } else if (currentLevel === 3) {
+      const hasSquare = shapes.some(s => s.type === 'square');
+      if (!hasSquare) lvlFlags.deletedSquare = true;
+      const hasThickLine = shapes.some(s => s.type === 'line' && s.strokeWidth === 10);
+      if (hasThickLine) lvlFlags.thickLine = true;
+      updateChecklist();
+
+      if (lvlFlags.deletedSquare && lvlFlags.thickLine && !completedLevels[3]) {
+        completedLevels[3] = true;
+        updateStars();
+        setTimeout(() => showWin("All Levels Complete! 🏆", "You are an MS Paint Shape Champion!"), 400);
+      }
+    }
+  }
+
+  function selectTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.getElementById(`tool-${tool}`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    const labels = {
+      circle: 'Circle (Drag to draw)',
+      square: 'Square (Drag to draw)',
+      line: 'Line (Drag to draw)',
+      select: 'Select / Move / Resize'
+    };
+    document.getElementById('activeToolBadge').textContent = `Active Tool: ${labels[tool]}`;
+
+    const hints = {
+      circle: '💡 Click and drag on the white canvas to draw a Circle!',
+      square: '💡 Click and drag on the white canvas to draw a Square!',
+      line: '💡 Pick a Line Width (1px, 5px, or 8px), then drag to draw a line!',
+      select: '💡 Click a shape to select it. Drag the middle to MOVE, or drag a corner square to RESIZE!'
+    };
+    document.getElementById('hintText').textContent = hints[tool];
+  }
+
+  function setLineWidth(w) {
+    currentLineWidth = w;
+    document.querySelectorAll('.width-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`w-${w}`).classList.add('active');
+    if (selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      if (s) {
+        s.strokeWidth = w;
+        renderCanvas();
+        checkLevelComplete();
+      }
+    }
+  }
+
+  function fillColor(color, el) {
+    currentFill = color;
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    if (selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      if (s && s.type !== 'line') {
+        s.fill = color;
+        renderCanvas();
+        checkLevelComplete();
+      }
+    }
+  }
+
+  function copySelected() {
+    if (selectedId === null) {
+      alert("First click on a shape to select it!");
+      return;
+    }
+    const s = shapes.find(item => item.id === selectedId);
+    if (s) {
+      clipboardShape = { ...s };
+      lvlFlags.copied = true;
+      document.getElementById('hintText').textContent = "✅ Copied! Now click the Paste button!";
+      checkLevelComplete();
+    }
+  }
+
+  function pasteSelected() {
+    if (!clipboardShape) {
+      alert("Click a shape and press Copy first!");
+      return;
+    }
+    const newShape = {
+      ...clipboardShape,
+      id: Date.now(),
+      x: clipboardShape.x + 140 > 800 ? clipboardShape.x - 140 : clipboardShape.x + 140,
+      y: clipboardShape.y + 15
+    };
+    shapes.push(newShape);
+    selectedId = newShape.id;
+    lvlFlags.pasted = true;
+    renderCanvas();
+    checkLevelComplete();
+  }
+
+  function deleteSelected() {
+    if (selectedId === null) {
+      alert("Click on a shape first to select it, then click Delete!");
+      return;
+    }
+    shapes = shapes.filter(s => s.id !== selectedId);
+    selectedId = null;
+    renderCanvas();
+    checkLevelComplete();
+  }
+
+  function getMousePos(evt) {
+    const rect = svg.getBoundingClientRect();
+    const scaleX = 960 / rect.width;
+    const scaleY = 400 / rect.height;
+    return {
+      x: (evt.clientX - rect.left) * scaleX,
+      y: (evt.clientY - rect.top) * scaleY
+    };
+  }
+
+  svg.addEventListener('mousedown', (e) => {
+    const pos = getMousePos(e);
+    startX = pos.x;
+    startY = pos.y;
+
+    // Check resize handle first if something is selected
+    if (selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      if (s) {
+        const hx = s.x + s.w;
+        const hy = s.y + s.h;
+        if (Math.abs(pos.x - hx) < 16 && Math.abs(pos.y - hy) < 16) {
+          isResizing = true;
+          origShape = { ...s };
+          return;
+        }
+      }
+    }
+
+    // Check if clicking an existing shape
+    for (let i = shapes.length - 1; i >= 0; i--) {
+      const s = shapes[i];
+      const minX = Math.min(s.x, s.x + s.w) - 8;
+      const maxX = Math.max(s.x, s.x + s.w) + 8;
+      const minY = Math.min(s.y, s.y + s.h) - 8;
+      const maxY = Math.max(s.y, s.y + s.h) + 8;
+
+      if (pos.x >= minX && pos.x <= maxX && pos.y >= minY && pos.y <= maxY) {
+        selectedId = s.id;
+        isDragging = true;
+        origShape = { ...s };
+        renderCanvas();
+        return;
+      }
+    }
+
+    // Otherwise start drawing if a shape tool is active
+    if (currentTool !== 'select') {
+      isDrawing = true;
+      const newShape = {
+        id: Date.now(),
+        type: currentTool,
+        x: startX,
+        y: startY,
+        w: 10,
+        h: 10,
+        fill: currentFill,
+        strokeWidth: currentLineWidth
+      };
+      shapes.push(newShape);
+      selectedId = newShape.id;
+      renderCanvas();
+    } else {
+      selectedId = null;
+      renderCanvas();
+    }
+  });
+
+  svg.addEventListener('mousemove', (e) => {
+    const pos = getMousePos(e);
+    if (isDrawing) {
+      const s = shapes[shapes.length - 1];
+      s.w = pos.x - startX;
+      s.h = pos.y - startY;
+      renderCanvas();
+    } else if (isDragging && selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      s.x = origShape.x + (pos.x - startX);
+      s.y = origShape.y + (pos.y - startY);
+      renderCanvas();
+    } else if (isResizing && selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      s.w = Math.max(30, origShape.w + (pos.x - startX));
+      s.h = Math.max(30, origShape.h + (pos.y - startY));
+      renderCanvas();
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isDrawing) {
+      const s = shapes[shapes.length - 1];
+      // Normalize negative width/height for circles & squares
+      if (s.type !== 'line') {
+        if (s.w < 0) { s.x += s.w; s.w = Math.abs(s.w); }
+        if (s.h < 0) { s.y += s.h; s.h = Math.abs(s.h); }
+        if (s.w < 25) s.w = 60;
+        if (s.h < 25) s.h = 60;
+      }
+      if (currentLevel === 1 && s.type === 'circle') {
+        lvlFlags.created = true;
+        selectTool('select');
+      }
+      isDrawing = false;
+      renderCanvas();
+      checkLevelComplete();
+    }
+
+    if (isDragging && selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      if (currentLevel === 1 && s && s.type === 'circle') {
+        // Check if inside green target zone (x: 480..780, y: 60..320)
+        const cx = s.x + s.w / 2;
+        const cy = s.y + s.h / 2;
+        if (cx > 480 && cx < 780 && cy > 60 && cy < 320) {
+          lvlFlags.moved = true;
+        }
+      }
+      isDragging = false;
+      renderCanvas();
+      checkLevelComplete();
+    }
+
+    if (isResizing && selectedId !== null) {
+      const s = shapes.find(item => item.id === selectedId);
+      if (currentLevel === 1 && s && (s.w >= 120 || s.h >= 120)) {
+        lvlFlags.resized = true;
+      }
+      isResizing = false;
+      renderCanvas();
+      checkLevelComplete();
+    }
+  });
+
+  function renderCanvas() {
+    svg.innerHTML = '';
+
+    // Level 1 Target Box Guide
+    if (currentLevel === 1) {
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', 480);
+      rect.setAttribute('y', 60);
+      rect.setAttribute('width', 300);
+      rect.setAttribute('height', 260);
+      rect.setAttribute('rx', 16);
+      rect.setAttribute('class', 'target-zone');
+      svg.appendChild(rect);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', 535);
+      label.setAttribute('y', 48);
+      label.setAttribute('class', 'target-label');
+      label.textContent = "🎯 Move & Resize Shape Here!";
+      svg.appendChild(label);
+    }
+
+    shapes.forEach(s => {
+      let el;
+      if (s.type === 'circle') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        el.setAttribute('cx', s.x + s.w / 2);
+        el.setAttribute('cy', s.y + s.h / 2);
+        el.setAttribute('rx', Math.abs(s.w) / 2);
+        el.setAttribute('ry', Math.abs(s.h) / 2);
+        el.setAttribute('fill', s.fill);
+        el.setAttribute('stroke', '#2C3E50');
+        el.setAttribute('stroke-width', s.strokeWidth);
+      } else if (s.type === 'square') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        el.setAttribute('x', s.x);
+        el.setAttribute('y', s.y);
+        el.setAttribute('width', s.w);
+        el.setAttribute('height', s.h);
+        el.setAttribute('fill', s.fill);
+        el.setAttribute('stroke', '#2C3E50');
+        el.setAttribute('stroke-width', s.strokeWidth);
+      } else if (s.type === 'line') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        el.setAttribute('x1', s.x);
+        el.setAttribute('y1', s.y);
+        el.setAttribute('x2', s.x + s.w);
+        el.setAttribute('y2', s.y + s.h);
+        el.setAttribute('stroke', '#2C3E50');
+        el.setAttribute('stroke-width', s.strokeWidth);
+        el.setAttribute('stroke-linecap', 'round');
+      }
+      svg.appendChild(el);
+
+      // Selection bounding box & resize handle
+      if (s.id === selectedId) {
+        const minX = Math.min(s.x, s.x + s.w);
+        const minY = Math.min(s.y, s.y + s.h);
+        const boxW = Math.abs(s.w);
+        const boxH = Math.abs(s.h);
+
+        const selBox = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        selBox.setAttribute('x', minX - 4);
+        selBox.setAttribute('y', minY - 4);
+        selBox.setAttribute('width', boxW + 8);
+        selBox.setAttribute('height', boxH + 8);
+        selBox.setAttribute('fill', 'none');
+        selBox.setAttribute('stroke', '#3498DB');
+        selBox.setAttribute('stroke-width', 2);
+        selBox.setAttribute('stroke-dasharray', '5,4');
+        selBox.style.pointerEvents = 'none';
+        svg.appendChild(selBox);
+
+        if (s.type !== 'line') {
+          const handle = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          handle.setAttribute('x', minX + boxW - 4);
+          handle.setAttribute('y', minY + boxH - 4);
+          handle.setAttribute('width', 14);
+          handle.setAttribute('height', 14);
+          handle.setAttribute('fill', '#FFFFFF');
+          handle.setAttribute('stroke', '#2980B9');
+          handle.setAttribute('stroke-width', 3);
+          handle.style.cursor = 'nwse-resize';
+          svg.appendChild(handle);
+        }
+      }
+    });
+
+    const selObj = shapes.find(s => s.id === selectedId);
+    document.getElementById('selectedStatus').textContent = selObj ? selObj.type.toUpperCase() : "None";
+  }
+
+  function resetCurrentLevel() {
+    loadLevel(currentLevel);
+  }
+
+  function showWin(title, msg) {
+    document.getElementById('winTitle').textContent = title;
+    document.getElementById('winMessage').textContent = msg;
+    document.getElementById('winModal').style.display = 'flex';
+  }
+
+  function nextLevel() {
+    document.getElementById('winModal').style.display = 'none';
+    if (currentLevel < 3) {
+      loadLevel(currentLevel + 1);
+    } else {
+      loadLevel(0);
+    }
+  }
+
+  // Start at Warm-Up
+  loadLevel(0);
+</script>
+</body>
+</html>
